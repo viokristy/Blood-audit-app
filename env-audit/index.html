@@ -12,24 +12,24 @@
 /* Layout: single-page app, bottom tab bar (New / History / Insights / Export), one screen visible at a time.
    Color: clinical teal + ink neutrals; red/amber/green only for compliance signal. */
 :root{
-  --bg:#F4F7F7; --surface:#FFFFFF; --surface-2:#EAF0F0; --border:#D7E2E2;
-  --ink:#16302E; --ink-dim:#5B7472; --accent:#0E7C7B; --accent-ink:#FFFFFF;
+  --bg:#F3F6FD; --surface:#FFFFFF; --surface-2:#E8EFFB; --border:#D3DEF5;
+  --ink:#152044; --ink-dim:#5A6B92; --accent:#2563EB; --accent-ink:#FFFFFF;
   --yes:#1E8E5A; --yes-bg:#E3F5EA; --no:#C4432B; --no-bg:#FBE7E2;
   --na:#7A8B8A; --na-bg:#EAEEED; --warn-bg:#FFF4D6; --warn-ink:#7A5B00;
   --shadow: 0 1px 2px rgba(20,40,38,.06), 0 4px 14px rgba(20,40,38,.07);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0E1716; --surface:#172422; --surface-2:#1E2D2B; --border:#2B3B38;
-    --ink:#E7EFEE; --ink-dim:#9AB0AD; --accent:#43C6B8; --accent-ink:#06211F;
+    --bg:#0D1526; --surface:#15203A; --surface-2:#1C2A48; --border:#2B3B5E;
+    --ink:#E8ECF9; --ink-dim:#9AA8C9; --accent:#5B8DEF; --accent-ink:#06142B;
     --yes:#55C487; --yes-bg:#163227; --no:#E8836A; --no-bg:#3A2420;
     --na:#8EA3A0; --na-bg:#23302E; --warn-bg:#3A3215; --warn-ink:#E8C76B;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0E1716; --surface:#172422; --surface-2:#1E2D2B; --border:#2B3B38;
-  --ink:#E7EFEE; --ink-dim:#9AB0AD; --accent:#43C6B8; --accent-ink:#06211F;
+  --bg:#0D1526; --surface:#15203A; --surface-2:#1C2A48; --border:#2B3B5E;
+  --ink:#E8ECF9; --ink-dim:#9AA8C9; --accent:#5B8DEF; --accent-ink:#06142B;
   --yes:#55C487; --yes-bg:#163227; --no:#E8836A; --no-bg:#3A2420;
   --na:#8EA3A0; --na-bg:#23302E; --warn-bg:#3A3215; --warn-ink:#E8C76B;
   color-scheme: dark;
