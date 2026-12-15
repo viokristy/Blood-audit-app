@@ -199,131 +199,84 @@ select#targetPct{width:auto; display:inline-block; padding:6px 8px}
 
 <script>
 /* ===================== Checklist model =====================
-   Source documents merged (duplicate checks collapsed into one item, shown
-   under whichever audit types actually check it):
-   1. IPC Surveillance Checklist — Patient Point of Care (bedside, per patient)
-   2. IPC Surveillance Checklist — Common Areas (IP units / OPD / ED)
-   3. Medication Room Checklist (per shift, Day/Night)
-   4. Environment of Care weekly round
+   Round Type = the ED area being audited. Three sections (Nursing Station,
+   Medication Room/Area, Patient Rooms/Area) are common to every area. Three
+   more sections apply only to the areas named in the source checklist:
+   Point of Care (Resus, Minors, Surge), Neonatal Environment (Resus only),
+   and Transmission-Based Isolation (Isolation Area only).
 */
 const AUDIT_TYPES = [
-  { id:'poc', label:'Point-of-Care' },
-  { id:'common', label:'Common Area' },
-  { id:'medroom', label:'Medication Room' },
-  { id:'eoc', label:'Environment of Care' }
+  { id:'minors', label:'Minors Area' },
+  { id:'major', label:'Major Area' },
+  { id:'isolation', label:'Isolation Area' },
+  { id:'surge', label:'Surge Area' },
+  { id:'resus', label:'Resus' },
+  { id:'treatment', label:'Treatment Rooms' }
 ];
-// Sections whose applicability for a POC round depends on what lines/precautions the
-// patient actually has — default OFF (not applicable) until the auditor turns them on,
-// unlike the always-on sections above them.
-const CONDITIONAL_SECTIONS = ['H','I','J','K'];
+// No section needs a manual on/off toggle in this version — every section is
+// shown or hidden purely based on which area (Round Type) is selected.
+const CONDITIONAL_SECTIONS = [];
+const ALL_AREAS = AUDIT_TYPES.map(t=>t.id);
 
 const CHECKLIST = [
-  { id:'A', title:'Hand Hygiene Facilities & Technique', applies:['poc','common','medroom','eoc'], items:[
-    {id:'A1', text:'Functioning sinks with soap and paper towels are readily accessible'},
-    {id:'A2', text:'Sink area is clean and dry — free of debris, rust, mold, drips or leaks, nothing stored underneath'},
-    {id:'A3', text:'Alcohol-based hand sanitizer dispensers are accessible, clean, filled, functioning and not expired'},
-    {id:'A4', text:'Signage promoting correct hand hygiene technique is displayed', only:['common']},
-    {id:'A5', text:'Staff observed performing the 5 moments of hand hygiene / correct technique', only:['poc','eoc']}
+  { id:'A', title:'Nursing Station', applies:ALL_AREAS, items:[
+    {id:'A1', text:'Is the patient care zone free from visible contamination or contact with blood, body fluids, or contaminated equipment?'},
+    {id:'A2', text:'No debris or spills on the floor — housekeeping is called if any are found'},
+    {id:'A3', text:'Desks, counters and other surfaces are clean'},
+    {id:'A4', text:'Files are kept tidily and organized in one place'},
+    {id:'A5', text:'Wastes are properly segregated with appropriate color-coded bags'}
   ]},
-  { id:'B', title:'Personal Protective Equipment', applies:['poc','common','medroom'], items:[
-    {id:'B1', text:'PPE (gloves, gowns, masks, eye protection, respirators in multiple sizes) is readily available at point of use'},
-    {id:'B2', text:'Staff observed using PPE correctly as indicated for the task or isolation type', only:['poc','common']}
+  { id:'B', title:'Medication Room / Area', applies:ALL_AREAS, items:[
+    {id:'B1', text:'Hand washing solution (liquid soap) is available'},
+    {id:'B2', text:'Alcohol-based hand sanitizer is available'},
+    {id:'B3', text:'Hand hygiene facilities — handwashing sink and hand towels — are available'},
+    {id:'B4', text:'Sink: no items are stored underneath'},
+    {id:'B5', text:'Sink: no dirt, stains, rust or mold'},
+    {id:'B6', text:'Sink: no drippings or leaks'},
+    {id:'B7', text:'PPE: gloves are available in different sizes'},
+    {id:'B8', text:'Sharps container is kept at ¾ full or 2 months (whichever comes first)'},
+    {id:'B9', text:'Safe disposal of sharps is noted'},
+    {id:'B10', text:'Sharps container is at its allocated site, secured and accessible'},
+    {id:'B11', text:'Sharps container is used only for sharps, not mixed with other wastes'},
+    {id:'B12', text:'Sharps safety poster is available'},
+    {id:'B13', text:'Foot-pedal waste bins are available'},
+    {id:'B14', text:'Wastes are properly segregated with appropriate color-coded bags'},
+    {id:'B15', text:'Storage cabinet items are properly organized and labeled (no expired items)'},
+    {id:'B16', text:'Medication preparation counter is clean and disinfected'},
+    {id:'B17', text:'Medication preparation counter has no cracks'},
+    {id:'B18', text:'Items are properly organized, labeled and dated when opened (no expired items)'},
+    {id:'B19', text:'No medication spills on the counter'},
+    {id:'B20', text:'No used medication cups, syringes or medicine wrappers left out'},
+    {id:'B21', text:'No empty vials present'},
+    {id:'B22', text:'All vials are labelled'},
+    {id:'B23', text:'Refrigerator/freezer thermometer is in good working condition'},
+    {id:'B24', text:'Temperature is monitored and logged (between 2–8°C)'},
+    {id:'B25', text:'Items inside the refrigerator are labeled and dated'},
+    {id:'B26', text:'Door handle is clean; gaskets are free of mold'},
+    {id:'B27', text:'Food is not being kept inside the medication refrigerator'}
   ]},
-  { id:'C', title:'Sharps & Needlestick Safety', applies:['poc','common','medroom','eoc'], items:[
-    {id:'C1', text:'Sharps containers are available, properly secured and not overfilled (¾ full or 2 months, whichever comes first)'},
-    {id:'C2', text:'Sharps containers are positioned correctly (52"–56" from the floor) and used only for sharps', only:['common','medroom']},
-    {id:'C3', text:'Needles and other sharps are disposed of immediately into the sharps container after use'},
-    {id:'C4', text:'Sharps safety poster/signage is displayed', only:['medroom']}
+  { id:'C', title:'Patient Rooms / Area', applies:ALL_AREAS, items:[
+    {id:'C1', text:'Privacy curtains are free from visible dirt and changed as per policy'},
+    {id:'C2', text:'Patient care equipment is maintained clean and disinfected between patient use'},
+    {id:'C3', text:'Sharps containers are available, properly secured and not full'},
+    {id:'C4', text:'Waste bins are not overfilled, and staff follow proper handling, storage, segregation and disposal of clinical waste'},
+    {id:'C5', text:'Lids of the trash bins in all patient rooms are closed at all times'},
+    {id:'C6', text:'Hygiene dispensers are checked (not empty) and not expired'},
+    {id:'C7', text:'Soap and tissue are available in rooms with sinks'},
+    {id:'C8', text:'Appropriate PPE is available outside the patient room'}
   ]},
-  { id:'D', title:'Waste, Linen & Spill Management', applies:['poc','common','eoc'], items:[
-    {id:'D1', text:'Trash / biohazard bins are color-coded, lids closed, and not overfilled'},
-    {id:'D2', text:'Clinical waste is properly segregated, handled, stored and disposed of per policy'},
-    {id:'D3', text:'Soiled-linen hampers are labeled/color-coded and not overfilled; clean linen is stored separately'},
-    {id:'D4', text:'Spill kits with contents are available for biohazard and chemical spills', only:['common','eoc']}
+  { id:'D', title:'Point of Care', sub:'Applies to Resus, Minors Area and Surge Area', applies:['resus','minors','surge'], items:[
+    {id:'D1', text:'POCT machines are clean and the table is tidy — no used swabs or blood'}
   ]},
-  { id:'E', title:'Patient Care Zone & Housekeeping', applies:['poc','eoc'], items:[
-    {id:'E1', text:'Patient care zone is free of clutter and visible contamination (blood, body fluids, contaminated equipment)'},
-    {id:'E2', text:'Privacy curtains are free of visible dirt and changed per policy', only:['poc']},
-    {id:'E3', text:'Patient care equipment is cleaned/disinfected between patient use'},
-    {id:'E4', text:'Nursing station / reception and other surfaces are clean, tidy, and wiped at the start of every shift', only:['eoc']},
-    {id:'E5', text:'Files and supplies are kept tidy and organized in one place', only:['eoc']},
-    {id:'E6', text:'Isolation signage/tags are placed on doors for isolated patients, matching documentation'},
-    {id:'E7', text:'Department meets the general standard of environmental sanitation', only:['eoc']}
+  { id:'E', title:'Neonatal Environment', sub:'Applies to Resus only', applies:['resus'], items:[
+    {id:'E1', text:'Are all infant isolettes/bassinets at least 3 feet from the nearest sink?'}
   ]},
-  { id:'F', title:'Medication Storage & Preparation Area', applies:['medroom','common','eoc'], items:[
-    {id:'F1', text:'Medication room/counter is kept locked with access controlled', only:['eoc']},
-    {id:'F2', text:'Medication preparation counter is clean, disinfected and free of cracks'},
-    {id:'F3', text:'No medication spills, used cups, syringes or wrappers are left on the counter'},
-    {id:'F4', text:'No food or drink is present in the medication preparation area'},
-    {id:'F5', text:'Storage cabinets and supplies are organized and labeled, with no expired items'},
-    {id:'F6', text:'Opened multi-dose vials and single-dose containers are dated and within the beyond-use / expiration period', only:['medroom','common']},
-    {id:'F7', text:'Medications are prepared in a clean area free of contamination'},
-    {id:'F8', text:'Medical consumables are not mixed with office supplies', only:['eoc']},
-    {id:'F9', text:'Each service room is dedicated only to its specific service', only:['eoc']}
-  ]},
-  { id:'G', title:'Medication Refrigerators & Freezers', applies:['medroom','common','eoc'], items:[
-    {id:'G1', text:'Thermometer is present and in good working condition'},
-    {id:'G2', text:'Temperature is monitored and logged, between 2–8°C'},
-    {id:'G3', text:'Items inside are labeled and dated'},
-    {id:'G4', text:'Door handle is clean and gaskets are free of mold'},
-    {id:'G5', text:'No food or drink is stored inside'}
-  ]},
-  { id:'H', title:'Central Venous Catheter Care', sub:'Toggle on only if the observed patient has a CVC', applies:['poc'], items:[
-    {id:'H1', text:'Dressing is intact over the insertion site (including CHG dressings)'},
-    {id:'H2', text:'Dressing is dated and timed per policy'},
-    {id:'H3', text:'Catheter is secured to reduce movement or tension'},
-    {id:'H4', text:'Administration tubing sets are labeled with start date/time and used within range'},
-    {id:'H5', text:'All inactive ports are capped per policy'}
-  ]},
-  { id:'I', title:'Urinary Catheter Care', sub:'Toggle on only if the observed patient has a urinary catheter', applies:['poc'], items:[
-    {id:'I1', text:'Catheter is properly secured to the patient'},
-    {id:'I2', text:'Flow from the catheter into the bag is unobstructed'},
-    {id:'I3', text:'Collection bag is kept below the level of the bladder'},
-    {id:'I4', text:'Bag and tubing are kept off the floor'}
-  ]},
-  { id:'J', title:'Ventilator Care', sub:'Toggle on only if the observed patient is ventilated', applies:['poc'], items:[
-    {id:'J1', text:'Head of the bed is elevated more than 30 degrees'},
-    {id:'J2', text:'Ventilator tubing is free of excessive condensation'},
-    {id:'J3', text:'Supplies for oral care are readily available'}
-  ]},
-  { id:'K', title:'Transmission-Based Isolation', sub:'Toggle on only if the observed patient is in isolation', applies:['poc'], items:[
-    {id:'K1', text:'Isolation sign is displayed at the room entrance'},
-    {id:'K2', text:'Door to an airborne isolation room is kept closed; negative pressure confirmed where applicable'},
-    {id:'K3', text:'PPE appropriate to the isolation type is available outside the room'},
-    {id:'K4', text:'Dedicated patient equipment is used, or disinfected between patients if not'},
-    {id:'K5', text:'Isolation status in the EMR matches what is observed, with no mismatch'}
-  ]},
-  { id:'L', title:'Point-of-Care Testing (POCT) Devices', applies:['common'], items:[
-    {id:'L1', text:'POCT devices are disinfected after each use per manufacturer instructions'},
-    {id:'L2', text:'A new single-use auto-disabling lancing device is used for each patient'},
-    {id:'L3', text:'POCT device is visibly clean'}
-  ]},
-  { id:'M', title:'Clean / Dirty Utility Rooms', applies:['common'], items:[
-    {id:'M1', text:'"Dirty" and "clean" areas are kept separate, with no cross-storage'},
-    {id:'M2', text:'PPE supplies (gloves, gowns, eye/face protection) are readily available in the utility room'}
-  ]},
-  { id:'N', title:'Eye Wash Stations', applies:['common'], items:[
-    {id:'N1', text:'Staff are aware of the eyewash station location'},
-    {id:'N2', text:'Eyewash station maintenance (flushing, temperature validation) is documented'}
-  ]},
-  { id:'O', title:'Reprocessing: Cleaning, Disinfection & Sterilization', applies:['common'], items:[
-    {id:'O1', text:'Opened liquid chemical containers are labeled with the open date and use-by date'},
-    {id:'O2', text:'Safety data sheets (SDS) are available for chemicals used in the area'},
-    {id:'O3', text:'Test-strip quality control / germicide potency testing records are available'},
-    {id:'O4', text:'Instrument instructions for use (IFUs) are readily available for reprocessed equipment'},
-    {id:'O5', text:'Disinfected instruments/scopes are stored to protect them from damage and contamination'},
-    {id:'O6', text:'Sterile items are stored intact and undamaged, within required clearances and expiration date'}
-  ]},
-  { id:'P', title:'Reusable Equipment Cleaning & Tagging', sub:'Dressing trolleys, IV poles, pumps, mobility equipment', applies:['eoc'], items:[
-    {id:'P1', text:'Dressing trolleys are cleaned/disinfected after each use and tagged when idle'},
-    {id:'P2', text:'IV poles are cleaned/disinfected after each use and tagged when idle'},
-    {id:'P3', text:'IV infusion pumps / perfusers / glucometers are cleaned/disinfected after each use and tagged when idle'},
-    {id:'P4', text:'Mobility equipment (walking frames, wheelchairs) is cleaned/disinfected after each use and tagged when idle'}
-  ]},
-  { id:'Q', title:'Visitor Area / Waiting Room', applies:['common'], items:[
-    {id:'Q1', text:'Hand hygiene supplies are accessible to visitors in the waiting area'},
-    {id:'Q2', text:'Face masks and trash receptacles are available to visitors'},
-    {id:'Q3', text:'Signage instructs visitors with respiratory symptoms to alert staff'}
+  { id:'F', title:'Transmission-Based Isolation', sub:'Applies to Isolation Area only', applies:['isolation'], items:[
+    {id:'F1', text:'Is an isolation sign available at the room entrance?'},
+    {id:'F2', text:'Is the door to the airborne isolation room closed?'},
+    {id:'F3', text:'Does a manometer or other measurement mechanism indicate negative pressure in the airborne isolation room?'},
+    {id:'F4', text:'Are PPEs (gown, gloves, face mask, respirators in different sizes, eye wear/face shields) available outside each patient room/anteroom, based on the type of transmission-based isolation?'},
+    {id:'F5', text:'Do anterooms have gloves and Clinell wipes, a functioning sink with soap and tissues, and a bin with appropriate PPE disposal?'}
   ]}
 ];
 const ANSWERS = ['Yes','No','N/O','N/A'];
@@ -629,7 +582,7 @@ let collapsedSections = {};
 function uid(){ return 'obs-' + Date.now() + '-' + Math.random().toString(36).slice(2,8); }
 function emptyDraft(){
   return {
-    id: uid(), date: new Date().toISOString().slice(0,10), auditType:'poc',
+    id: uid(), date: new Date().toISOString().slice(0,10), auditType:'major',
     unit:'Emergency Department', location:'', shift:'', observer:'Violetta', checkedBy:'',
     activeSections:{}, answers:{}, notes:{}, nonCompliance:'',
     createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
@@ -719,7 +672,7 @@ function renderNew(){
   }).join('');
   const anyOpen = visibleSections.some(s=>!collapsedSections[s.id]);
   const summaryBar = `<div class="drawsummary" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <span>Round type: <b>${auditLabel(d)}</b>${d.auditType==='poc' ? ' — toggle Central Line / Urinary Catheter / Ventilator / Isolation on only when the patient has them.' : ''}</span>
+      <span>Round type: <b>${auditLabel(d)}</b></span>
       <button class="linklike" id="collapseAllBtn" style="flex-shrink:0">${anyOpen?'Collapse all':'Expand all'}</button>
     </div>`;
 
@@ -738,7 +691,7 @@ function renderNew(){
         <div class="field"><label>Department / Unit</label><input type="text" id="f_unit" value="${d.unit}" placeholder="e.g. Dialysis, ED, Ward 3"></div>
       </div>
       <div class="row2">
-        <div class="field"><label>Location${d.auditType==='poc'?' / Bed':''}</label><input type="text" id="f_location" value="${d.location}"></div>
+        <div class="field"><label>Location</label><input type="text" id="f_location" value="${d.location}"></div>
         <div class="field"><label>Shift</label>
           <div class="chip-group">
             <button type="button" class="chip ${d.shift==='Day'?'on':''}" data-shift="Day">Day</button>
