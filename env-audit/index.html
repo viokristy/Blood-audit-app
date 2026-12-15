@@ -221,7 +221,7 @@ const ALL_AREAS = AUDIT_TYPES.map(t=>t.id);
 const CHECKLIST = [
   { id:'A', title:'Nursing Station', applies:ALL_AREAS, items:[
     {id:'A1', text:'Is the patient care zone free from visible contamination or contact with blood, body fluids, or contaminated equipment?'},
-    {id:'A2', text:'No debris or spills on the floor — housekeeping is called if any are found'},
+    {id:'A2', text:'Floor is free of debris or spills — housekeeping is called if any are found'},
     {id:'A3', text:'Desks, counters and other surfaces are clean'},
     {id:'A4', text:'Files are kept tidily and organized in one place'},
     {id:'A5', text:'Wastes are properly segregated with appropriate color-coded bags'}
@@ -230,34 +230,34 @@ const CHECKLIST = [
     {id:'B1', text:'Hand washing solution (liquid soap) is available'},
     {id:'B2', text:'Alcohol-based hand sanitizer is available'},
     {id:'B3', text:'Hand hygiene facilities — handwashing sink and hand towels — are available'},
-    {id:'B4', text:'Sink: no items are stored underneath'},
-    {id:'B5', text:'Sink: no dirt, stains, rust or mold'},
-    {id:'B6', text:'Sink: no drippings or leaks'},
+    {id:'B4', text:'Sink: area underneath is kept clear of stored items'},
+    {id:'B5', text:'Sink is free of dirt, stains, rust or mold'},
+    {id:'B6', text:'Sink is free of drips or leaks'},
     {id:'B7', text:'PPE: gloves are available in different sizes'},
-    {id:'B8', text:'Sharps container is kept at ¾ full or 2 months (whichever comes first)'},
-    {id:'B9', text:'Safe disposal of sharps is noted'},
+    {id:'B8', text:'Sharps container is changed before it is more than ¾ full or has been in use for 2 months, whichever comes first'},
+    {id:'B9', text:'Sharps are disposed of safely, as observed'},
     {id:'B10', text:'Sharps container is at its allocated site, secured and accessible'},
     {id:'B11', text:'Sharps container is used only for sharps, not mixed with other wastes'},
     {id:'B12', text:'Sharps safety poster is available'},
     {id:'B13', text:'Foot-pedal waste bins are available'},
     {id:'B14', text:'Wastes are properly segregated with appropriate color-coded bags'},
-    {id:'B15', text:'Storage cabinet items are properly organized and labeled (no expired items)'},
+    {id:'B15', text:'Storage cabinet items are properly organized, labeled, and within expiry date'},
     {id:'B16', text:'Medication preparation counter is clean and disinfected'},
-    {id:'B17', text:'Medication preparation counter has no cracks'},
-    {id:'B18', text:'Items are properly organized, labeled and dated when opened (no expired items)'},
-    {id:'B19', text:'No medication spills on the counter'},
-    {id:'B20', text:'No used medication cups, syringes or medicine wrappers left out'},
-    {id:'B21', text:'No empty vials present'},
-    {id:'B22', text:'All vials are labelled'},
+    {id:'B17', text:'Medication preparation counter is free of cracks'},
+    {id:'B18', text:'Items are properly organized, labeled and dated when opened, and none are expired'},
+    {id:'B19', text:'Medication preparation counter is free of spills'},
+    {id:'B20', text:'Counter is free of used medication cups, syringes or wrappers'},
+    {id:'B21', text:'Counter is free of empty vials'},
+    {id:'B22', text:'All vials are labeled'},
     {id:'B23', text:'Refrigerator/freezer thermometer is in good working condition'},
     {id:'B24', text:'Temperature is monitored and logged (between 2–8°C)'},
     {id:'B25', text:'Items inside the refrigerator are labeled and dated'},
     {id:'B26', text:'Door handle is clean; gaskets are free of mold'},
-    {id:'B27', text:'Food is not being kept inside the medication refrigerator'}
+    {id:'B27', text:'Medication refrigerator/freezer contains no food or drink'}
   ]},
   { id:'C', title:'Patient Rooms / Area', applies:ALL_AREAS, items:[
     {id:'C1', text:'Privacy curtains are free from visible dirt and changed as per policy'},
-    {id:'C2', text:'Patient care equipment is maintained clean and disinfected between patient use'},
+    {id:'C2', text:'Patient care equipment is kept clean and disinfected between patient use'},
     {id:'C3', text:'Sharps containers are available, properly secured and not full'},
     {id:'C4', text:'Waste bins are not overfilled, and staff follow proper handling, storage, segregation and disposal of clinical waste'},
     {id:'C5', text:'Lids of the trash bins in all patient rooms are closed at all times'},
@@ -266,7 +266,7 @@ const CHECKLIST = [
     {id:'C8', text:'Appropriate PPE is available outside the patient room'}
   ]},
   { id:'D', title:'Point of Care', sub:'Applies to Resus, Minors Area and Surge Area', applies:['resus','minors','surge'], items:[
-    {id:'D1', text:'POCT machines are clean and the table is tidy — no used swabs or blood'}
+    {id:'D1', text:'POCT machines are clean, and the table is tidy with no used swabs or blood'}
   ]},
   { id:'E', title:'Neonatal Environment', sub:'Applies to Resus only', applies:['resus'], items:[
     {id:'E1', text:'Are all infant isolettes/bassinets at least 3 feet from the nearest sink?'}
@@ -275,7 +275,7 @@ const CHECKLIST = [
     {id:'F1', text:'Is an isolation sign available at the room entrance?'},
     {id:'F2', text:'Is the door to the airborne isolation room closed?'},
     {id:'F3', text:'Does a manometer or other measurement mechanism indicate negative pressure in the airborne isolation room?'},
-    {id:'F4', text:'Are PPEs (gown, gloves, face mask, respirators in different sizes, eye wear/face shields) available outside each patient room/anteroom, based on the type of transmission-based isolation?'},
+    {id:'F4', text:'Is PPE (gowns, gloves, face masks, respirators in different sizes, eye wear/face shields) available outside each patient room/anteroom, based on the type of transmission-based isolation?'},
     {id:'F5', text:'Do anterooms have gloves and Clinell wipes, a functioning sink with soap and tissues, and a bin with appropriate PPE disposal?'}
   ]}
 ];
