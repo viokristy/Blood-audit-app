@@ -688,6 +688,81 @@ async function persist(){
   }
 }
 
+/* ===================== GitHub sync (push JSON + Excel on every save) =====================
+   Uses a personal access token the user pastes in (Export tab), stored only in this
+   browser's localStorage. Never sent anywhere but api.github.com over HTTPS. */
+const GH_OWNER = 'viokristy';
+const GH_REPO = 'Blood-audit-app';
+const GH_BRANCH = 'main';
+const GH_JSON_PATH = 'data/rounds.json';
+const GH_XLSX_PATH = 'data/blood-draw-culture-audit.xlsx';
+const GH_TOKEN_KEY = 'blood-audit-gh-token';
+const GH_LAST_SYNC_KEY = 'blood-audit-gh-last-sync';
+
+function getGhToken(){ try{ return localStorage.getItem(GH_TOKEN_KEY) || ''; }catch(e){ return ''; } }
+function setGhToken(t){
+  try{ if(t) localStorage.setItem(GH_TOKEN_KEY, t); else localStorage.removeItem(GH_TOKEN_KEY); }
+  catch(e){}
+}
+function getGhLastSync(){ try{ return localStorage.getItem(GH_LAST_SYNC_KEY) || ''; }catch(e){ return ''; } }
+
+function toBase64(data){
+  if(typeof data === 'string') return btoa(unescape(encodeURIComponent(data)));
+  const bytes = new Uint8Array(data);
+  let binary = '';
+  const chunk = 0x8000;
+  for(let i=0;i<bytes.length;i+=chunk) binary += String.fromCharCode.apply(null, bytes.subarray(i, i+chunk));
+  return btoa(binary);
+}
+async function ghGetSha(path, token){
+  const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}?ref=${GH_BRANCH}`;
+  const res = await fetch(url, { headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github+json' } });
+  if(res.status===404) return null;
+  if(!res.ok) throw new Error(`GitHub read failed (${res.status})`);
+  const data = await res.json();
+  return data.sha;
+}
+async function ghPutFile(path, contentBase64, message, token){
+  const sha = await ghGetSha(path, token);
+  const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`;
+  const body = { message, content: contentBase64, branch: GH_BRANCH };
+  if(sha) body.sha = sha;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if(!res.ok){
+    const t = await res.text().catch(()=>'');
+    throw new Error(`GitHub write failed (${res.status}): ${t.slice(0,200)}`);
+  }
+  return res.json();
+}
+let ghSyncing = false;
+async function syncToGithub(opts){
+  const silent = opts && opts.silent;
+  const token = getGhToken();
+  if(!token){ if(!silent) toast('Add a GitHub token in the Export tab first'); return; }
+  if(ghSyncing) return;
+  ghSyncing = true;
+  try{
+    const stamp = new Date().toISOString();
+    const jsonContent = JSON.stringify({ obs: OBS, target: TARGET, syncedAt: stamp }, null, 2);
+    await ghPutFile(GH_JSON_PATH, toBase64(jsonContent), 'Sync audit data (JSON) — ' + stamp, token);
+    await loadExcelJS();
+    const wb = buildWorkbook(OBS, TARGET);
+    const buf = await wb.xlsx.writeBuffer();
+    await ghPutFile(GH_XLSX_PATH, toBase64(buf), 'Sync audit data (Excel) — ' + stamp, token);
+    try{ localStorage.setItem(GH_LAST_SYNC_KEY, stamp); }catch(e){}
+    toast('Synced to GitHub');
+  }catch(e){
+    console.error('GitHub sync failed', e);
+    toast('GitHub sync failed — ' + ((e&&e.message)||'check token'));
+  }finally{
+    ghSyncing = false;
+  }
+}
+
 /* ===================== Rendering: New Observation screen ===================== */
 function renderNew(){
   const el = document.getElementById('screen-new');
@@ -850,6 +925,7 @@ function renderNew(){
     if(idx>=0) OBS[idx]=d; else OBS.push(d);
     await persist();
     toast('Saved');
+    syncToGithub({silent:true});
     DRAFT=emptyDraft();
     document.getElementById('pageTitle').textContent='New Observation';
     document.getElementById('newBtn').hidden=true;
@@ -1143,7 +1219,19 @@ function renderInsights(){
 /* ===================== Export screen ===================== */
 function renderExport(){
   const el = document.getElementById('screen-export');
+  const ghToken = getGhToken();
+  const ghLastSync = getGhLastSync();
   el.innerHTML = `
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:8px;font-family:inherit">GitHub Sync</h3>
+      <p class="formula-note">Paste a GitHub personal access token scoped only to the <code>${GH_OWNER}/${GH_REPO}</code> repo, with "Contents: Read and write" permission. Once set, every observation you save is automatically pushed as both a JSON file and an Excel workbook to <code>data/</code> in that repo — stored only in this browser, never shared anywhere else.</p>
+      <div class="field" style="margin-top:12px"><label>Personal Access Token</label><input type="password" id="f_ghtoken" value="${ghToken}" placeholder="github_pat_..."></div>
+      <div class="row2" style="margin-top:4px">
+        <button class="btn secondary" id="ghSaveTokenBtn">Save Token</button>
+        <button class="btn ghost" id="ghSyncNowBtn" ${ghToken && OBS.length ? '' : 'disabled'}>Sync Now</button>
+      </div>
+      <p class="formula-note" style="margin-top:10px">${ghLastSync ? 'Last synced: ' + new Date(ghLastSync).toLocaleString() : 'Not synced yet.'}</p>
+    </div>
     <div class="card">
       <div class="field"><label>Compliance target</label>
         <select id="targetPct">
@@ -1158,6 +1246,19 @@ function renderExport(){
       <button class="btn" id="exportBtn">${OBS.length ? 'Download .xlsx' : 'No observations to export yet'}</button>
     </div>
   `;
+  document.getElementById('ghSaveTokenBtn').onclick = ()=>{
+    const v = document.getElementById('f_ghtoken').value.trim();
+    setGhToken(v);
+    toast(v ? 'Token saved' : 'Token cleared');
+    renderExport();
+  };
+  const ghSyncBtn = document.getElementById('ghSyncNowBtn');
+  if(ghSyncBtn) ghSyncBtn.onclick = async ()=>{
+    ghSyncBtn.disabled = true; ghSyncBtn.textContent = 'Syncing…';
+    await syncToGithub();
+    ghSyncBtn.textContent = 'Sync Now';
+    renderExport();
+  };
   document.getElementById('targetPct').onchange=(e)=>{ TARGET=parseFloat(e.target.value); persist(); };
   const btn=document.getElementById('exportBtn');
   if(!OBS.length){ btn.disabled=true; return; }
